@@ -1,36 +1,19 @@
 
-name: FRIDAY Android APK
+      - name: Check Android Manifest
+        run: |
+          echo "----- Manifest file with line numbers -----"
+          nl -ba app/src/main/AndroidManifest.xml
 
-on:
-  workflow_dispatch:
-  push:
-    branches:
-      - main
+          echo "----- Checking XML format -----"
+          python3 - <<'PY'
+          import xml.etree.ElementTree as ET
 
-jobs:
-  build:
-    name: Build FRIDAY APK
-    runs-on: ubuntu-latest
+          path = "app/src/main/AndroidManifest.xml"
 
-    steps:
-      - name: Checkout Repository
-        uses: actions/checkout@v4
-
-      - name: Setup Java
-        uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: '17'
-
-      - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v4
-
-      - name: Build Debug APK
-        run: gradle assembleDebug --stacktrace --info
-
-      - name: Upload FRIDAY APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: FRIDAY-AI-APK
-          path: app/build/outputs/apk/debug/*.apk
-          if-no-files-found: error
+          try:
+              ET.parse(path)
+              print("Manifest XML is valid")
+          except ET.ParseError as error:
+              print(f"Manifest XML ERROR: {error}")
+              raise
+          PY

@@ -19,7 +19,7 @@ const friday = {
     speechSynthesis.cancel();
 
     const voice = new SpeechSynthesisUtterance(message);
-    voice.lang = "ur-PK";
+    voice.lang = fridayLanguage;
     voice.rate = 1;
     speechSynthesis.speak(voice);
   },
@@ -35,7 +35,7 @@ const friday = {
     }
 
     const recognition = new SpeechRecognition();
-    recognition.lang = "ur-PK";
+    recognition.lang = fridayLanguage;
     recognition.continuous = false;
     recognition.interimResults = false;
 

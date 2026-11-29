@@ -25,7 +25,7 @@ const friday = {
     }
 
     const recognition = new SpeechRecognition();
-    recognition.lang = "en-US";
+    recognition.lang = "ur-PK";
     recognition.continuous = false;
     recognition.interimResults = false;
 

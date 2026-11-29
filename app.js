@@ -9,7 +9,7 @@ const friday = {
     speechSynthesis.cancel();
 
     const voice = new SpeechSynthesisUtterance(message);
-    voice.lang = "en-US";
+    voice.lang = "ur-PK";
     voice.rate = 1;
     speechSynthesis.speak(voice);
   },

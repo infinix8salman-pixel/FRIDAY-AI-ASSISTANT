@@ -1,28 +1,38 @@
 
 const friday = {
   speak(message) {
-    if ("speechSynthesis" in window) {
-      speechSynthesis.cancel();
-      const voice = new SpeechSynthesisUtterance(message);
-      voice.lang = "en-US";
-      speechSynthesis.speak(voice);
+    if (!("speechSynthesis" in window)) {
+      alert(message);
+      return;
     }
+
+    speechSynthesis.cancel();
+
+    const voice = new SpeechSynthesisUtterance(message);
+    voice.lang = "en-US";
+    voice.rate = 1;
+    speechSynthesis.speak(voice);
   },
 
   startVoice() {
     const SpeechRecognition =
-      window.SpeechRecognition || window.webkitSpeechRecognition;
+      window.SpeechRecognition ||
+      window.webkitSpeechRecognition;
 
     if (!SpeechRecognition) {
-      this.speak("Voice recognition is not supported in this browser.");
+      this.speak("Voice recognition is not supported.");
       return;
     }
 
     const recognition = new SpeechRecognition();
     recognition.lang = "en-US";
+    recognition.continuous = false;
+    recognition.interimResults = false;
 
     recognition.onresult = (event) => {
-      const command = event.results[0][0].transcript.toLowerCase();
+      const command =
+        event.results[0][0].transcript.toLowerCase();
+
       this.handleCommand(command);
     };
 
@@ -34,20 +44,80 @@ const friday = {
   },
 
   handleCommand(command) {
-    if (command.includes("hello") || command.includes("hi")) {
+    command = command.toLowerCase();
+
+    if (
+      command.includes("hello") ||
+      command.includes("hi friday") ||
+      command.includes("salam")
+    ) {
       this.speak("Hello! I am FRIDAY. How can I help you?");
-    } else if (command.includes("time")) {
-      this.speak("The time is " + new Date().toLocaleTimeString());
-    } else if (command.includes("date")) {
-      this.speak("Today is " + new Date().toDateString());
-    } else if (command.includes("open maps")) {
-      window.open("https://www.google.com/maps", "_blank");
+    }
+
+    else if (
+      command.includes("time") ||
+      command.includes("waqt")
+    ) {
+      this.speak("The time is " +
+        new Date().toLocaleTimeString());
+    }
+
+    else if (
+      command.includes("date") ||
+      command.includes("tareekh")
+    ) {
+      this.speak("Today is " +
+        new Date().toDateString());
+    }
+
+    else if (
+      command.includes("open maps") ||
+      command.includes("maps kholo") ||
+      command.includes("naqsha kholo")
+    ) {
+      window.open("https://maps.google.com", "_blank");
       this.speak("Opening Maps.");
-    } else if (command.includes("open gallery")) {
+    }
+
+    else if (
+      command.includes("open gallery") ||
+      command.includes("gallery kholo")
+    ) {
       window.open("https://photos.google.com", "_blank");
       this.speak("Opening Gallery.");
-    } else {
-      this.speak("I heard you. This command is not available yet.");
+    }
+
+    else if (
+      command.includes("youtube kholo") ||
+      command.includes("open youtube")
+    ) {
+      window.open("https://youtube.com", "_blank");
+      this.speak("Opening YouTube.");
+    }
+
+    else if (
+      command.includes("search")
+    ) {
+      const query = command.replace("search", "").trim();
+      window.open(
+        "https://www.google.com/search?q=" +
+        encodeURIComponent(query),
+        "_blank"
+      );
+      this.speak("Searching.");
+    }
+
+    else if (
+      command.includes("help") ||
+      command.includes("madad")
+    ) {
+      this.speak(
+        "You can ask me for time, date, maps, gallery, YouTube or search."
+      );
+    }
+
+    else {
+      this.speak("I cannot do this task yet.");
     }
   }
 };

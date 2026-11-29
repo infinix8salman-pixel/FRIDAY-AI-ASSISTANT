@@ -1,4 +1,14 @@
+let fridayLanguage = "ur-PK";
 
+function setFridayLanguage(language) {
+  if (language === "hindi") {
+    fridayLanguage = "hi-IN";
+  } else if (language === "english") {
+    fridayLanguage = "en-US";
+  } else {
+    fridayLanguage = "ur-PK";
+  }
+}
 const friday = {
   speak(message) {
     if (!("speechSynthesis" in window)) {

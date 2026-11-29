@@ -55,7 +55,31 @@ const friday = {
 
   handleCommand(command) {
     command = command.toLowerCase();
+if (
+  command.includes("hindi") ||
+  command.includes("हिंदी")
+) {
+  setFridayLanguage("hindi");
+  this.speak("Hindi language activated.");
+  return;
+}
 
+if (
+  command.includes("urdu") ||
+  command.includes("اردو")
+) {
+  setFridayLanguage("urdu");
+  this.speak("Urdu language activated.");
+  return;
+}
+
+if (
+  command.includes("english")
+) {
+  setFridayLanguage("english");
+  this.speak("English language activated.");
+  return;
+}
     if (
       command.includes("hello") ||
       command.includes("hi friday") ||

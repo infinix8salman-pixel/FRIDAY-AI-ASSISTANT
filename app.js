@@ -1,3 +1,4 @@
+
 let fridayLanguage = "ur-PK";
 
 function setFridayLanguage(language) {
@@ -9,6 +10,7 @@ function setFridayLanguage(language) {
     fridayLanguage = "ur-PK";
   }
 }
+
 const friday = {
   speak(message) {
     if (!("speechSynthesis" in window)) {
@@ -17,11 +19,30 @@ const friday = {
     }
 
     speechSynthesis.cancel();
-
     const voice = new SpeechSynthesisUtterance(message);
     voice.lang = fridayLanguage;
     voice.rate = 1;
     speechSynthesis.speak(voice);
+  },
+
+  openFeatures() {
+    const box = document.getElementById("featureBox");
+
+    if (box) {
+      box.style.display = "block";
+      this.speak("Feature Box opening.");
+    } else {
+      this.speak("Feature Box is not available yet.");
+    }
+  },
+
+  closeFeatures() {
+    const box = document.getElementById("featureBox");
+
+    if (box) {
+      box.style.display = "none";
+      this.speak("Feature Box closed.");
+    }
   },
 
   startVoice() {
@@ -55,31 +76,46 @@ const friday = {
 
   handleCommand(command) {
     command = command.toLowerCase();
-if (
-  command.includes("hindi") ||
-  command.includes("हिंदी")
-) {
-  setFridayLanguage("hindi");
-  this.speak("Hindi language activated.");
-  return;
-}
 
-if (
-  command.includes("urdu") ||
-  command.includes("اردو")
-) {
-  setFridayLanguage("urdu");
-  this.speak("Urdu language activated.");
-  return;
-}
+    if (command.includes("hindi") ||
+        command.includes("हिंदी")) {
+      setFridayLanguage("hindi");
+      this.speak("Hindi language activated.");
+      return;
+    }
 
-if (
-  command.includes("english")
-) {
-  setFridayLanguage("english");
-  this.speak("English language activated.");
-  return;
-}
+    if (command.includes("urdu") ||
+        command.includes("اردو")) {
+      setFridayLanguage("urdu");
+      this.speak("Urdu language activated.");
+      return;
+    }
+
+    if (command.includes("english")) {
+      setFridayLanguage("english");
+      this.speak("English language activated.");
+      return;
+    }
+
+    if (
+      command.includes("features kholo") ||
+      command.includes("feature box kholo") ||
+      command.includes("open features") ||
+      command.includes("features open")
+    ) {
+      this.openFeatures();
+      return;
+    }
+
+    if (
+      command.includes("features band") ||
+      command.includes("feature box close") ||
+      command.includes("close features")
+    ) {
+      this.closeFeatures();
+      return;
+    }
+
     if (
       command.includes("hello") ||
       command.includes("hi friday") ||
@@ -129,15 +165,15 @@ if (
       this.speak("Opening YouTube.");
     }
 
-    else if (
-      command.includes("search")
-    ) {
+    else if (command.includes("search")) {
       const query = command.replace("search", "").trim();
+
       window.open(
         "https://www.google.com/search?q=" +
         encodeURIComponent(query),
         "_blank"
       );
+
       this.speak("Searching.");
     }
 
@@ -146,7 +182,7 @@ if (
       command.includes("madad")
     ) {
       this.speak(
-        "You can ask me for time, date, maps, gallery, YouTube or search."
+        "Say features kholo, maps kholo, gallery kholo, time or date."
       );
     }
 

@@ -1,43 +1,135 @@
+
+<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>FRIDAY AI</title>
+
 <style>
-*{box-sizing:border-box}
-body{
- margin:0;min-height:100vh;background:radial-gradient(circle,#092b54,#020814 70%);
- color:#fff;font-family:Arial,sans-serif;display:flex;
- align-items:center;justify-content:center;text-align:center;
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
 }
-main{width:100%;padding:25px}
-h1{color:#42c8ff;letter-spacing:5px;text-shadow:0 0 20px #009dff}
-.orb{
- width:190px;height:190px;border:3px solid #27baff;border-radius:50%;
- margin:35px auto;display:grid;place-items:center;
- box-shadow:0 0 25px #008cff,inset 0 0 30px #008cff;
- animation:pulse 2s infinite;
+
+body {
+  min-height: 100vh;
+  background: #020713;
+  color: white;
+  font-family: Arial, sans-serif;
+  overflow: hidden;
 }
-.orb span{font-size:55px;color:#70dcff}
-@keyframes pulse{50%{box-shadow:0 0 50px #00aaff,inset 0 0 45px #008cff}}
-nav{display:flex;justify-content:center;gap:12px;flex-wrap:wrap}
-a{color:#8edfff;border:1px solid #168dce;padding:13px 18px;
- border-radius:12px;text-decoration:none;background:#071b32}
-p{color:#a9d9f2}
+
+.home {
+  position: relative;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 15px 12px 25px;
+  background: radial-gradient(circle, #07356b, #020713 75%);
+}
+
+.time {
+  width: 100%;
+  color: #55caff;
+  font-size: 27px;
+  font-weight: bold;
+  text-shadow: 0 0 15px #008cff;
+}
+
+.hero {
+  width: 100%;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.hero img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.shortcuts {
+  width: 100%;
+  display: flex;
+  justify-content: space-around;
+  gap: 10px;
+}
+
+.shortcuts a {
+  flex: 1;
+  text-align: center;
+  text-decoration: none;
+  color: #fff;
+  border: 1px solid #16aaff;
+  border-radius: 15px;
+  padding: 13px 5px;
+  background: #061a34;
+  box-shadow: 0 0 14px #007bff;
+  font-size: 14px;
+}
+
+.shortcuts a span {
+  display: block;
+  font-size: 28px;
+  margin-bottom: 6px;
+}
+
+.shortcuts a:active {
+  background: #07549a;
+}
 </style>
 </head>
+
 <body>
-<main>
-<h1>FRIDAY AI</h1>
-<p>YOUR PERSONAL AI ASSISTANT</p>
-<div class="orb"><span>F</span></div>
-<p>WELCOME BACK</p>
-<nav>
-<a href="https://www.google.com/maps">Maps</a>
-<a href="https://photos.google.com">Gallery</a>
-<a href="#settings">Settings</a>
-</nav>
-<p id="settings">FRIDAY SYSTEM ONLINE</p>
-</main><script src="app.js"></script>
+
+<main class="home">
+
+  <div class="time" id="clock">09:41</div>
+
+  <section class="hero">
+    <img src="./friday-home.png"
+    alt="FRIDAY AI Robot and Earth">
+  </section>
+
+  <nav class="shortcuts">
+    <a href="https://www.google.com/maps">
+      <span>📍</span>Maps
+    </a>
+
+    <a href="https://photos.google.com">
+      <span>🖼️</span>Gallery
+    </a>
+
+    <a href="#settings">
+      <span>⚙️</span>Settings
+    </a>
+  </nav>
+
+</main>
+
+<script>
+function updateClock() {
+  document.getElementById("clock").textContent =
+    new Date().toLocaleTimeString([], {
+      hour: "2-digit",
+      minute: "2-digit"
+    });
+}
+
+updateClock();
+setInterval(updateClock, 1000);
+</script>
+
+<script src="app.js"></script>
+
 </body>
 </html>

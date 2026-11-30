@@ -8,17 +8,16 @@
 
 <style>
 * {
-  box-sizing: border-box;
   margin: 0;
   padding: 0;
+  box-sizing: border-box;
 }
 
-body {
-  min-height: 100vh;
-  background: #020713;
-  color: white;
-  font-family: Arial, sans-serif;
+html, body {
+  width: 100%;
+  height: 100%;
   overflow: hidden;
+  background: #000;
 }
 
 .home {
@@ -26,65 +25,37 @@ body {
   width: 100%;
   height: 100vh;
   height: 100dvh;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: space-between;
-  padding: 15px 12px 25px;
-  background: radial-gradient(circle, #07356b, #020713 75%);
+  overflow: hidden;
+  background: #020817;
 }
 
-.time {
-  width: 100%;
-  color: #55caff;
-  font-size: 27px;
-  font-weight: bold;
-  text-shadow: 0 0 15px #008cff;
-}
-
-.hero {
-  width: 100%;
-  flex: 1;
-  min-height: 0;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-}
-
-.hero img {
+.home img {
   width: 100%;
   height: 100%;
-  object-fit: contain;
-}
-
-.shortcuts {
-  width: 100%;
-  display: flex;
-  justify-content: space-around;
-  gap: 10px;
-}
-
-.shortcuts a {
-  flex: 1;
-  text-align: center;
-  text-decoration: none;
-  color: #fff;
-  border: 1px solid #16aaff;
-  border-radius: 15px;
-  padding: 13px 5px;
-  background: #061a34;
-  box-shadow: 0 0 14px #007bff;
-  font-size: 14px;
-}
-
-.shortcuts a span {
   display: block;
-  font-size: 28px;
-  margin-bottom: 6px;
+  object-fit: fill;
 }
 
-.shortcuts a:active {
-  background: #07549a;
+.shortcut {
+  position: absolute;
+  bottom: 5%;
+  height: 13%;
+  width: 29%;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+}
+
+.maps {
+  left: 3%;
+}
+
+.gallery {
+  left: 35.5%;
+}
+
+.settings {
+  right: 3%;
 }
 </style>
 </head>
@@ -93,40 +64,44 @@ body {
 
 <main class="home">
 
-  <div class="time" id="clock">09:41</div>
+<img
+src="https://infinix8salman-pixel.github.io/FRIDAY-AI-ASSISTANT/friday-home.png"
+alt="FRIDAY AI Robot and Earth"
+>
 
-  <section class="hero">
-    <img src="./friday-home.png"
-    alt="FRIDAY AI Robot and Earth">
-  </section>
+<button class="shortcut maps"
+onclick="openMaps()"
+aria-label="Maps"></button>
 
-  <nav class="shortcuts">
-    <a href="https://www.google.com/maps">
-      <span>📍</span>Maps
-    </a>
+<button class="shortcut gallery"
+onclick="openGallery()"
+aria-label="Gallery"></button>
 
-    <a href="https://photos.google.com">
-      <span>🖼️</span>Gallery
-    </a>
-
-    <a href="#settings">
-      <span>⚙️</span>Settings
-    </a>
-  </nav>
+<button class="shortcut settings"
+onclick="openSettings()"
+aria-label="Settings"></button>
 
 </main>
 
+<input
+type="file"
+id="galleryInput"
+accept="image/*"
+hidden
+>
+
 <script>
-function updateClock() {
-  document.getElementById("clock").textContent =
-    new Date().toLocaleTimeString([], {
-      hour: "2-digit",
-      minute: "2-digit"
-    });
+function openMaps() {
+  window.open("https://www.google.com/maps", "_blank");
 }
 
-updateClock();
-setInterval(updateClock, 1000);
+function openGallery() {
+  document.getElementById("galleryInput").click();
+}
+
+function openSettings() {
+  alert("FRIDAY AI Settings");
+}
 </script>
 
 <script src="app.js"></script>

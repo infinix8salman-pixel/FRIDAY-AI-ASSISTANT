@@ -19,6 +19,7 @@ const friday = {
     }
 
     speechSynthesis.cancel();
+
     const voice = new SpeechSynthesisUtterance(message);
     voice.lang = fridayLanguage;
     voice.rate = 1;
@@ -32,7 +33,7 @@ const friday = {
       box.style.display = "block";
       this.speak("Feature Box opening.");
     } else {
-      this.speak("Feature Box is not available yet.");
+      this.speak("Feature Box is not available.");
     }
   },
 
@@ -77,26 +78,26 @@ const friday = {
   handleCommand(command) {
     command = command.toLowerCase();
 
-    if (command.includes("hindi") ||
-        command.includes("हिंदी")) {
+    // LANGUAGE
+    if (command.includes("hindi") || command.includes("हिंदी")) {
       setFridayLanguage("hindi");
-      this.speak("Hindi language activated.");
+      this.speak("Hindi activated.");
       return;
     }
 
-    if (command.includes("urdu") ||
-        command.includes("اردو")) {
+    if (command.includes("urdu") || command.includes("اردو")) {
       setFridayLanguage("urdu");
-      this.speak("Urdu language activated.");
+      this.speak("Urdu activated.");
       return;
     }
 
     if (command.includes("english")) {
       setFridayLanguage("english");
-      this.speak("English language activated.");
+      this.speak("English activated.");
       return;
     }
 
+    // FEATURE BOX
     if (
       command.includes("features kholo") ||
       command.includes("feature box kholo") ||
@@ -109,86 +110,112 @@ const friday = {
 
     if (
       command.includes("features band") ||
-      command.includes("feature box close") ||
+      command.includes("features close") ||
       command.includes("close features")
     ) {
       this.closeFeatures();
       return;
     }
 
+    // GREETING
     if (
       command.includes("hello") ||
       command.includes("hi friday") ||
       command.includes("salam")
     ) {
       this.speak("Hello! I am FRIDAY. How can I help you?");
+      return;
     }
 
-    else if (
+    // TIME
+    if (
       command.includes("time") ||
       command.includes("waqt")
     ) {
       this.speak("The time is " +
         new Date().toLocaleTimeString());
+      return;
     }
 
-    else if (
+    // DATE
+    if (
       command.includes("date") ||
       command.includes("tareekh")
     ) {
       this.speak("Today is " +
         new Date().toDateString());
+      return;
     }
 
-    else if (
-      command.includes("open maps") ||
+    // MAPS
+    if (
       command.includes("maps kholo") ||
+      command.includes("open maps") ||
       command.includes("naqsha kholo")
     ) {
       window.open("https://maps.google.com", "_blank");
       this.speak("Opening Maps.");
+      return;
     }
 
-    else if (
-      command.includes("open gallery") ||
-      command.includes("gallery kholo")
+    // GALLERY
+    if (
+      command.includes("gallery kholo") ||
+      command.includes("open gallery")
     ) {
       window.open("https://photos.google.com", "_blank");
       this.speak("Opening Gallery.");
+      return;
     }
 
-    else if (
+    // SETTINGS
+    if (
+      command.includes("settings kholo") ||
+      command.includes("open settings")
+    ) {
+      this.speak("Please open Settings from the home screen.");
+      return;
+    }
+
+    // YOUTUBE
+    if (
       command.includes("youtube kholo") ||
       command.includes("open youtube")
     ) {
       window.open("https://youtube.com", "_blank");
       this.speak("Opening YouTube.");
+      return;
     }
 
-    else if (command.includes("search")) {
+    // SEARCH
+    if (command.includes("search")) {
       const query = command.replace("search", "").trim();
 
-      window.open(
-        "https://www.google.com/search?q=" +
-        encodeURIComponent(query),
-        "_blank"
-      );
-
-      this.speak("Searching.");
+      if (query) {
+        window.open(
+          "https://www.google.com/search?q=" +
+          encodeURIComponent(query),
+          "_blank"
+        );
+        this.speak("Searching.");
+      } else {
+        this.speak("Please tell me what to search.");
+      }
+      return;
     }
 
-    else if (
+    // HELP
+    if (
       command.includes("help") ||
       command.includes("madad")
     ) {
       this.speak(
         "Say features kholo, maps kholo, gallery kholo, time or date."
       );
+      return;
     }
 
-    else {
-      this.speak("I cannot do this task yet.");
-    }
+    this.speak("I cannot do this task yet.");
   }
 };
 

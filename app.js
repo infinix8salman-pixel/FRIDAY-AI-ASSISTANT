@@ -32,8 +32,6 @@ const friday = {
     if (box) {
       box.style.display = "block";
       this.speak("Feature Box opening.");
-    } else {
-      this.speak("Feature Box is not available.");
     }
   },
 
@@ -63,7 +61,7 @@ const friday = {
 
     recognition.onresult = (event) => {
       const command =
-        event.results[0][0].transcript.toLowerCase();
+        event.results[0][0].transcript.toLowerCase().trim();
 
       this.handleCommand(command);
     };
@@ -72,11 +70,15 @@ const friday = {
       this.speak("Please try again.");
     };
 
-    recognition.start();
+    try {
+      recognition.start();
+    } catch (error) {
+      this.speak("Voice assistant is already listening.");
+    }
   },
 
   handleCommand(command) {
-    command = command.toLowerCase();
+    command = command.toLowerCase().trim();
 
     // LANGUAGE
     if (command.includes("hindi") || command.includes("हिंदी")) {
@@ -97,21 +99,24 @@ const friday = {
       return;
     }
 
-    // FEATURE BOX
+    // OPEN FEATURE BOX
     if (
       command.includes("features kholo") ||
       command.includes("feature box kholo") ||
+      command.includes("features open") ||
       command.includes("open features") ||
-      command.includes("features open")
+      command.includes("features dikhao")
     ) {
       this.openFeatures();
       return;
     }
 
+    // CLOSE FEATURE BOX
     if (
       command.includes("features band") ||
       command.includes("features close") ||
-      command.includes("close features")
+      command.includes("close features") ||
+      command.includes("feature box band")
     ) {
       this.closeFeatures();
       return;
@@ -121,27 +126,22 @@ const friday = {
     if (
       command.includes("hello") ||
       command.includes("hi friday") ||
-      command.includes("salam")
+      command.includes("salam") ||
+      command.includes("assalam")
     ) {
       this.speak("Hello! I am FRIDAY. How can I help you?");
       return;
     }
 
     // TIME
-    if (
-      command.includes("time") ||
-      command.includes("waqt")
-    ) {
+    if (command.includes("time") || command.includes("waqt")) {
       this.speak("The time is " +
         new Date().toLocaleTimeString());
       return;
     }
 
     // DATE
-    if (
-      command.includes("date") ||
-      command.includes("tareekh")
-    ) {
+    if (command.includes("date") || command.includes("tareekh")) {
       this.speak("Today is " +
         new Date().toDateString());
       return;
@@ -163,8 +163,10 @@ const friday = {
       command.includes("gallery kholo") ||
       command.includes("open gallery")
     ) {
-      window.open("https://photos.google.com", "_blank");
-      this.speak("Opening Gallery.");
+      if (typeof openGallery === "function") {
+        openGallery();
+        this.speak("Opening Gallery.");
+      }
       return;
     }
 
@@ -173,7 +175,9 @@ const friday = {
       command.includes("settings kholo") ||
       command.includes("open settings")
     ) {
-      this.speak("Please open Settings from the home screen.");
+      if (typeof openSettings === "function") {
+        openSettings();
+      }
       return;
     }
 
@@ -187,8 +191,33 @@ const friday = {
       return;
     }
 
+    // FEATURE STATUS
+    const features = [
+      "Smart AI Brain",
+      "Phone Control",
+      "Camera & Screenshot",
+      "Video Editing",
+      "AI Video Generation",
+      "Daily Assistant & Reminders",
+      "AI Memory",
+      "Online & Offline Mode",
+      "Multiple Languages",
+      "Future Features"
+    ];
+
+    const selectedFeature = features.find(feature =>
+      command.includes(feature.toLowerCase())
+    );
+
+    if (selectedFeature) {
+      this.speak(
+        selectedFeature + " is listed in Feature Box but is not connected yet."
+      );
+      return;
+    }
+
     // SEARCH
-    if (command.includes("search")) {
+    if (command.startsWith("search")) {
       const query = command.replace("search", "").trim();
 
       if (query) {
@@ -210,7 +239,7 @@ const friday = {
       command.includes("madad")
     ) {
       this.speak(
-        "Say features kholo, maps kholo, gallery kholo, time or date."
+        "Say features kholo, features band, maps kholo, gallery kholo, settings kholo, time or date."
       );
       return;
     }

@@ -15,9 +15,10 @@
 
 html, body {
   width: 100%;
-  height: 100%;
-  overflow: hidden;
-  background: #000;
+  min-height: 100%;
+  background: #020817;
+  color: white;
+  font-family: Arial, sans-serif;
 }
 
 .home {
@@ -46,16 +47,75 @@ html, body {
   cursor: pointer;
 }
 
-.maps {
-  left: 3%;
+.maps { left: 3%; }
+.gallery { left: 35.5%; }
+.settings { right: 3%; }
+
+.mic {
+  position: absolute;
+  bottom: 20%;
+  left: 50%;
+  transform: translateX(-50%);
+  border: 1px solid #00bfff;
+  border-radius: 50%;
+  background: #061b36;
+  color: white;
+  font-size: 25px;
+  width: 58px;
+  height: 58px;
+  cursor: pointer;
+  box-shadow: 0 0 15px #008cff;
 }
 
-.gallery {
-  left: 35.5%;
+#featureBox {
+  display: none;
+  position: absolute;
+  inset: 5%;
+  z-index: 5;
+  overflow-y: auto;
+  padding: 18px;
+  border: 1px solid #00aaff;
+  border-radius: 18px;
+  background: rgba(2, 12, 32, 0.97);
+  box-shadow: 0 0 25px #0066aa;
 }
 
-.settings {
-  right: 3%;
+#featureBox h2 {
+  text-align: center;
+  color: #00c8ff;
+  margin: 10px 0 18px;
+}
+
+.featureGrid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+
+.feature {
+  min-height: 75px;
+  padding: 12px 5px;
+  border: 1px solid #087fc2;
+  border-radius: 12px;
+  background: #071b38;
+  color: white;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.feature:active {
+  background: #104b78;
+}
+
+.closeBtn {
+  display: block;
+  margin: 18px auto 5px;
+  padding: 12px 28px;
+  border: 1px solid #00bfff;
+  border-radius: 20px;
+  background: #07365c;
+  color: white;
+  font-size: 15px;
 }
 </style>
 </head>
@@ -81,6 +141,72 @@ aria-label="Gallery"></button>
 onclick="openSettings()"
 aria-label="Settings"></button>
 
+<button class="mic"
+onclick="friday.startVoice()"
+aria-label="Talk to FRIDAY">🎙</button>
+
+<section id="featureBox">
+
+<h2>FRIDAY AI — FEATURES</h2>
+
+<div class="featureGrid">
+
+<button class="feature" onclick="openMaps()">
+🌍 3D Earth Maps & GPS
+</button>
+
+<button class="feature" onclick="openGallery()">
+🖼 Gallery & Photo Editing
+</button>
+
+<button class="feature" onclick="openFeature('Smart AI Brain')">
+🧠 Smart AI Brain
+</button>
+
+<button class="feature" onclick="openFeature('Phone Control')">
+📱 Phone Control
+</button>
+
+<button class="feature" onclick="openFeature('Camera & Screenshot')">
+📷 Camera & Screenshot
+</button>
+
+<button class="feature" onclick="openFeature('Video Editing')">
+🎬 Video Editing
+</button>
+
+<button class="feature" onclick="openFeature('AI Video Generation')">
+✨ AI Video Generation
+</button>
+
+<button class="feature" onclick="openFeature('Daily Assistant & Reminders')">
+⏰ Daily Assistant & Reminders
+</button>
+
+<button class="feature" onclick="openFeature('AI Memory')">
+🧠 AI Memory
+</button>
+
+<button class="feature" onclick="openFeature('Online & Offline Mode')">
+🌐 Online & Offline Mode
+</button>
+
+<button class="feature" onclick="openFeature('Multiple Languages')">
+🌍 Multiple Languages
+</button>
+
+<button class="feature" onclick="openFeature('Future Features')">
+➕ Future Features
+</button>
+
+</div>
+
+<button class="closeBtn" onclick="friday.closeFeatures()">
+Close Feature Box
+</button>
+
+</section>
+
 </main>
 
 <input
@@ -101,6 +227,10 @@ function openGallery() {
 
 function openSettings() {
   alert("FRIDAY AI Settings");
+}
+
+function openFeature(name) {
+  friday.speak(name + " feature is not connected yet.");
 }
 </script>
 

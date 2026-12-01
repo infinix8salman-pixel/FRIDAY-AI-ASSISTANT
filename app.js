@@ -32,6 +32,8 @@ const friday = {
     if (box) {
       box.style.display = "block";
       this.speak("Feature Box opening.");
+    } else {
+      this.speak("Feature Box is not available.");
     }
   },
 
@@ -50,7 +52,7 @@ const friday = {
       window.webkitSpeechRecognition;
 
     if (!SpeechRecognition) {
-      this.speak("Voice recognition is not supported.");
+      this.speak("Voice recognition is not supported in this browser.");
       return;
     }
 
@@ -61,7 +63,7 @@ const friday = {
 
     recognition.onresult = (event) => {
       const command =
-        event.results[0][0].transcript.toLowerCase().trim();
+        event.results[0][0].transcript.toLowerCase();
 
       this.handleCommand(command);
     };
@@ -70,15 +72,11 @@ const friday = {
       this.speak("Please try again.");
     };
 
-    try {
-      recognition.start();
-    } catch (error) {
-      this.speak("Voice assistant is already listening.");
-    }
+    recognition.start();
   },
 
   handleCommand(command) {
-    command = command.toLowerCase().trim();
+    command = command.toLowerCase();
 
     // LANGUAGE
     if (command.includes("hindi") || command.includes("हिंदी")) {
@@ -99,24 +97,21 @@ const friday = {
       return;
     }
 
-    // OPEN FEATURE BOX
+    // FEATURE BOX
     if (
       command.includes("features kholo") ||
       command.includes("feature box kholo") ||
-      command.includes("features open") ||
       command.includes("open features") ||
-      command.includes("features dikhao")
+      command.includes("features open")
     ) {
       this.openFeatures();
       return;
     }
 
-    // CLOSE FEATURE BOX
     if (
       command.includes("features band") ||
       command.includes("features close") ||
-      command.includes("close features") ||
-      command.includes("feature box band")
+      command.includes("close features")
     ) {
       this.closeFeatures();
       return;
@@ -126,22 +121,27 @@ const friday = {
     if (
       command.includes("hello") ||
       command.includes("hi friday") ||
-      command.includes("salam") ||
-      command.includes("assalam")
+      command.includes("salam")
     ) {
       this.speak("Hello! I am FRIDAY. How can I help you?");
       return;
     }
 
     // TIME
-    if (command.includes("time") || command.includes("waqt")) {
+    if (
+      command.includes("time") ||
+      command.includes("waqt")
+    ) {
       this.speak("The time is " +
         new Date().toLocaleTimeString());
       return;
     }
 
     // DATE
-    if (command.includes("date") || command.includes("tareekh")) {
+    if (
+      command.includes("date") ||
+      command.includes("tareekh")
+    ) {
       this.speak("Today is " +
         new Date().toDateString());
       return;
@@ -153,7 +153,11 @@ const friday = {
       command.includes("open maps") ||
       command.includes("naqsha kholo")
     ) {
-      window.open("https://maps.google.com", "_blank");
+      if (typeof openMaps === "function") {
+        openMaps();
+      } else {
+        window.open("https://www.google.com/maps", "_blank");
+      }
       this.speak("Opening Maps.");
       return;
     }
@@ -165,7 +169,8 @@ const friday = {
     ) {
       if (typeof openGallery === "function") {
         openGallery();
-        this.speak("Opening Gallery.");
+      } else {
+        this.speak("Gallery is not available.");
       }
       return;
     }
@@ -177,6 +182,8 @@ const friday = {
     ) {
       if (typeof openSettings === "function") {
         openSettings();
+      } else {
+        this.speak("Settings are not available.");
       }
       return;
     }
@@ -191,34 +198,15 @@ const friday = {
       return;
     }
 
-    // FEATURE STATUS
-    const features = [
-      "Smart AI Brain",
-      "Phone Control",
-      "Camera & Screenshot",
-      "Video Editing",
-      "AI Video Generation",
-      "Daily Assistant & Reminders",
-      "AI Memory",
-      "Online & Offline Mode",
-      "Multiple Languages",
-      "Future Features"
-    ];
-
-    const selectedFeature = features.find(feature =>
-      command.includes(feature.toLowerCase())
-    );
-
-    if (selectedFeature) {
-      this.speak(
-        selectedFeature + " is listed in Feature Box but is not connected yet."
-      );
-      return;
-    }
-
     // SEARCH
-    if (command.startsWith("search")) {
-      const query = command.replace("search", "").trim();
+    if (
+      command.includes("search") ||
+      command.includes("google par")
+    ) {
+      const query = command
+        .replace("search", "")
+        .replace("google par", "")
+        .trim();
 
       if (query) {
         window.open(
@@ -233,13 +221,39 @@ const friday = {
       return;
     }
 
+    // FEATURE NAMES
+    const features = [
+      ["smart ai brain", "Smart AI Brain"],
+      ["phone control", "Phone Control"],
+      ["camera", "Camera and Screenshot"],
+      ["screenshot", "Camera and Screenshot"],
+      ["video editing", "Video Editing"],
+      ["ai video", "AI Video Generation"],
+      ["reminder", "Daily Assistant and Reminders"],
+      ["daily assistant", "Daily Assistant and Reminders"],
+      ["ai memory", "AI Memory"],
+      ["offline", "Online and Offline Mode"],
+      ["online", "Online and Offline Mode"],
+      ["language", "Multiple Languages"],
+      ["future features", "Future Features"]
+    ];
+
+    for (const [keyword, feature] of features) {
+      if (command.includes(keyword)) {
+        this.speak(
+          feature + " is listed, but it is not connected yet."
+        );
+        return;
+      }
+    }
+
     // HELP
     if (
       command.includes("help") ||
       command.includes("madad")
     ) {
       this.speak(
-        "Say features kholo, features band, maps kholo, gallery kholo, settings kholo, time or date."
+        "Say features kholo, features band, maps kholo, gallery kholo, time, date or YouTube kholo."
       );
       return;
     }

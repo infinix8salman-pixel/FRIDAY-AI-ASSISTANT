@@ -57,8 +57,10 @@ class FridayVoiceService : Service(),
                 NotificationManager.IMPORTANCE_LOW
             )
 
-            getSystemService(NotificationManager::class.java)
-                .createNotificationChannel(channel)
+            val manager =
+                getSystemService(NotificationManager::class.java)
+
+            manager.createNotificationChannel(channel)
         }
 
         val builder = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
@@ -181,12 +183,8 @@ class FridayVoiceService : Service(),
                 speak("Yes, I am online. How can I help you?")
             }
 
-            words.contains("hello") -> {
-                speak("Hello. How can I help you?")
-            }
-
             else -> {
-                speak("I heard you. Please tell me what to do.")
+                speak(FridayBrain.reply(words))
             }
         }
 
@@ -235,6 +233,7 @@ class FridayVoiceService : Service(),
 
     override fun onDestroy() {
         active = false
+
         handler.removeCallbacksAndMessages(null)
 
         recognizer?.cancel()
@@ -246,6 +245,7 @@ class FridayVoiceService : Service(),
         tts = null
 
         stopForeground(true)
+
         super.onDestroy()
     }
 

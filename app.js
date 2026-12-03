@@ -1,6 +1,10 @@
 
 let fridayLanguage = "ur-PK";
 
+// AI service connection
+// Actual backend URL milne par yahan set karenge.
+const FRIDAY_API_BASE = "";
+
 function setFridayLanguage(language) {
   fridayLanguage =
     language === "hindi" ? "hi-IN" :
@@ -29,7 +33,7 @@ function showFridayPanel(title, message) {
 
     Object.assign(panel.style, {
       position: "fixed",
-      inset: "10%",
+      inset: "5%",
       zIndex: "9999",
       background: "#06152b",
       color: "white",
@@ -59,22 +63,190 @@ function showFridayPanel(title, message) {
   panel.append(heading, text, close);
 }
 
+function addPanelContent(element) {
+  const panel = document.getElementById("fridayPanel");
+  if (panel) {
+    panel.insertBefore(element, panel.lastChild);
+  }
+}
+
+// AI IMAGE GENERATOR
+function openAIImageGenerator() {
+  showFridayPanel(
+    "FRIDAY AI Image Generator",
+    "Describe the image you want to create."
+  );
+
+  const input = document.createElement("textarea");
+  input.placeholder = "Example: Futuristic blue robot on Earth";
+  input.style.cssText =
+    "width:100%;height:90px;margin:10px 0;padding:10px;";
+
+  const button = document.createElement("button");
+  button.textContent = "Generate Image";
+
+  button.onclick = async () => {
+    const prompt = input.value.trim();
+
+    if (!prompt) {
+      fridaySpeak("Please describe your image.");
+      return;
+    }
+
+    if (!FRIDAY_API_BASE) {
+      fridaySpeak("Image generation service is not connected yet.");
+      showFridayPanel(
+        "AI Image Generator",
+        "Image service ka secure backend connect karna abhi baqi hai."
+      );
+      return;
+    }
+
+    button.disabled = true;
+    button.textContent = "Generating...";
+
+    try {
+      const response = await fetch(
+        FRIDAY_API_BASE + "/api/generate-image",
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ prompt })
+        }
+      );
+
+      if (!response.ok) throw new Error("Generation failed");
+
+      const data = await response.json();
+
+      if (!data.url) throw new Error("Image URL missing");
+
+      showFridayPanel("Generated AI Image", "");
+
+      const image = document.createElement("img");
+      image.src = data.url;
+      image.alt = "FRIDAY AI generated image";
+      image.style.cssText =
+        "max-width:100%;max-height:55vh;margin:12px;";
+
+      addPanelContent(image);
+
+      const download = document.createElement("a");
+      download.href = data.url;
+      download.download = "friday-ai-image.png";
+      download.textContent = "Download Image";
+      addPanelContent(download);
+
+      fridaySpeak("Your image is ready.");
+    } catch (error) {
+      showFridayPanel(
+        "Image Generation Error",
+        "Image generate nahi hui. Service connection check karo."
+      );
+    } finally {
+      button.disabled = false;
+      button.textContent = "Generate Image";
+    }
+  };
+
+  addPanelContent(input);
+  addPanelContent(button);
+}
+
+// AI VIDEO GENERATOR
+function openAIVideoGenerator() {
+  showFridayPanel(
+    "FRIDAY AI Video Generator",
+    "Describe the video you want to create."
+  );
+
+  const input = document.createElement("textarea");
+  input.placeholder = "Describe your video scene...";
+  input.style.cssText =
+    "width:100%;height:90px;margin:10px 0;padding:10px;";
+
+  const button = document.createElement("button");
+  button.textContent = "Generate Video";
+
+  button.onclick = async () => {
+    const prompt = input.value.trim();
+
+    if (!prompt) {
+      fridaySpeak("Please describe your video.");
+      return;
+    }
+
+    if (!FRIDAY_API_BASE) {
+      fridaySpeak("Video generation service is not connected yet.");
+      showFridayPanel(
+        "AI Video Generator",
+        "Secure AI video backend connect karna abhi baqi hai."
+      );
+      return;
+    }
+
+    button.disabled = true;
+    button.textContent = "Generating...";
+
+    try {
+      const response = await fetch(
+        FRIDAY_API_BASE + "/api/generate-video",
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ prompt })
+        }
+      );
+
+      if (!response.ok) throw new Error("Generation failed");
+
+      const data = await response.json();
+
+      if (!data.url) throw new Error("Video URL missing");
+
+      showFridayPanel("Generated AI Video", "");
+
+      const video = document.createElement("video");
+      video.src = data.url;
+      video.controls = true;
+      video.playsInline = true;
+      video.style.width = "100%";
+
+      addPanelContent(video);
+
+      const download = document.createElement("a");
+      download.href = data.url;
+      download.download = "friday-ai-video.mp4";
+      download.textContent = "Download Video";
+      addPanelContent(download);
+
+      fridaySpeak("Your video is ready.");
+    } catch (error) {
+      showFridayPanel(
+        "Video Generation Error",
+        "Video generate nahi hui. Service connection check karo."
+      );
+    } finally {
+      button.disabled = false;
+      button.textContent = "Generate Video";
+    }
+  };
+
+  addPanelContent(input);
+  addPanelContent(button);
+}
+
+// MAPS
 function openMaps() {
   window.open("https://www.google.com/maps", "_blank");
   fridaySpeak("Opening Maps.");
 }
 
+// GALLERY
 function openGallery() {
-  let input = document.getElementById("galleryInput");
-
-  if (!input) {
-    input = document.createElement("input");
-    input.type = "file";
-    input.accept = "image/*";
-    input.id = "galleryInput";
-    input.hidden = true;
-    document.body.appendChild(input);
-  }
+  const input = document.createElement("input");
+  input.type = "file";
+  input.accept = "image/*";
 
   input.onchange = () => {
     const file = input.files[0];
@@ -83,40 +255,40 @@ function openGallery() {
     const url = URL.createObjectURL(file);
     showFridayPanel("Gallery Preview", "");
 
-    const panel = document.getElementById("fridayPanel");
     const image = document.createElement("img");
     image.src = url;
     image.style.maxWidth = "100%";
     image.style.maxHeight = "65vh";
-    panel.insertBefore(image, panel.lastChild);
+
+    addPanelContent(image);
   };
 
   input.click();
 }
 
+// CAMERA
 function openCamera() {
   const input = document.createElement("input");
   input.type = "file";
   input.accept = "image/*";
   input.capture = "environment";
+
   input.onchange = () => {
     const file = input.files[0];
     if (!file) return;
 
-    const url = URL.createObjectURL(file);
-    showFridayPanel("Camera Photo", "");
-
     const image = document.createElement("img");
-    image.src = url;
+    image.src = URL.createObjectURL(file);
     image.style.maxWidth = "100%";
-    image.style.maxHeight = "60vh";
-    document.getElementById("fridayPanel")
-      .insertBefore(image,
-        document.getElementById("fridayPanel").lastChild);
+
+    showFridayPanel("Camera Photo", "");
+    addPanelContent(image);
   };
+
   input.click();
 }
 
+// VIDEO PREVIEW
 function openVideoEditor() {
   const input = document.createElement("input");
   input.type = "file";
@@ -126,22 +298,19 @@ function openVideoEditor() {
     const file = input.files[0];
     if (!file) return;
 
-    const url = URL.createObjectURL(file);
-    showFridayPanel("Video Preview", "");
-
     const video = document.createElement("video");
-    video.src = url;
+    video.src = URL.createObjectURL(file);
     video.controls = true;
     video.style.width = "100%";
 
-    document.getElementById("fridayPanel")
-      .insertBefore(video,
-        document.getElementById("fridayPanel").lastChild);
+    showFridayPanel("Video Preview", "");
+    addPanelContent(video);
   };
 
   input.click();
 }
 
+// SETTINGS
 function openSettings() {
   const choice = prompt(
     "Language select karo: urdu, hindi, english"
@@ -153,13 +322,12 @@ function openSettings() {
   }
 }
 
+// REMINDER
 function setReminder() {
   const message = prompt("Reminder kis baat ka hai?");
   if (!message) return;
 
-  const minutes = Number(
-    prompt("Kitne minutes baad reminder chahiye?")
-  );
+  const minutes = Number(prompt("Kitne minutes baad?"));
 
   if (!Number.isFinite(minutes) || minutes <= 0) {
     fridaySpeak("Please enter valid minutes.");
@@ -174,6 +342,7 @@ function setReminder() {
   }, minutes * 60 * 1000);
 }
 
+// MEMORY
 function saveMemory() {
   const note = prompt("FRIDAY Memory mein kya save karna hai?");
   if (!note) return;
@@ -202,54 +371,65 @@ function showMemory() {
   );
 }
 
+// FEATURE CONTROL
 function openFeature(name) {
   const feature = String(name).toLowerCase();
 
-  if (feature.includes("map")) {
+  if (feature.includes("ai image") ||
+      feature.includes("image generator")) {
+    openAIImageGenerator();
+
+  } else if (feature.includes("ai video")) {
+    openAIVideoGenerator();
+
+  } else if (feature.includes("map")) {
     openMaps();
+
   } else if (feature.includes("gallery") ||
              feature.includes("photo")) {
     openGallery();
+
   } else if (feature.includes("camera") ||
              feature.includes("screenshot")) {
     openCamera();
+
   } else if (feature.includes("video editing")) {
     openVideoEditor();
+
   } else if (feature.includes("reminder") ||
              feature.includes("daily assistant")) {
     setReminder();
+
   } else if (feature.includes("memory")) {
     saveMemory();
+
   } else if (feature.includes("language")) {
     openSettings();
+
   } else if (feature.includes("online")) {
     showFridayPanel(
       "Connection Status",
       navigator.onLine ? "You are online." : "You are offline."
     );
+
   } else if (feature.includes("smart ai brain")) {
     showFridayPanel(
       "Smart AI Brain",
-      "AI connection abhi setup karna baqi hai."
+      "AI connection setup karna baqi hai."
     );
+
   } else if (feature.includes("phone control")) {
     showFridayPanel(
       "Phone Control",
-      "Full phone control ke liye native Android app aur permissions chahiye."
+      "Native Android permissions required."
     );
-  } else if (feature.includes("ai video")) {
-    showFridayPanel(
-      "AI Video Generation",
-      "AI video service abhi connect karni baqi hai."
-    );
+
   } else {
-    showFridayPanel(
-      name,
-      "Ye feature abhi development mein hai."
-    );
+    showFridayPanel(name, "Feature development mein hai.");
   }
 }
 
+// FRIDAY ASSISTANT
 const friday = {
   speak: fridaySpeak,
 
@@ -265,10 +445,7 @@ const friday = {
 
   closeFeatures() {
     const box = document.getElementById("featureBox");
-    if (box) {
-      box.style.display = "none";
-      this.speak("Feature Box closed.");
-    }
+    if (box) box.style.display = "none";
   },
 
   startVoice() {
@@ -300,9 +477,22 @@ const friday = {
   },
 
   handleCommand(command) {
+    if (command.includes("image generate") ||
+        command.includes("ai image") ||
+        command.includes("tasveer banao")) {
+      openAIImageGenerator();
+      return;
+    }
+
+    if (command.includes("video generate") ||
+        command.includes("ai video") ||
+        command.includes("video banao")) {
+      openAIVideoGenerator();
+      return;
+    }
+
     if (command.includes("features kholo") ||
-        command.includes("open features") ||
-        command.includes("feature box kholo")) {
+        command.includes("open features")) {
       this.openFeatures();
       return;
     }
@@ -319,15 +509,13 @@ const friday = {
       return;
     }
 
-    if (command.includes("hindi") ||
-        command.includes("हिंदी")) {
+    if (command.includes("hindi")) {
       setFridayLanguage("hindi");
       this.speak("Hindi activated.");
       return;
     }
 
-    if (command.includes("urdu") ||
-        command.includes("اردو")) {
+    if (command.includes("urdu")) {
       setFridayLanguage("urdu");
       this.speak("Urdu activated.");
       return;
@@ -355,8 +543,7 @@ const friday = {
     }
 
     if (command.includes("maps kholo") ||
-        command.includes("open maps") ||
-        command.includes("naqsha kholo")) {
+        command.includes("open maps")) {
       openMaps();
       return;
     }
@@ -370,13 +557,6 @@ const friday = {
     if (command.includes("camera kholo") ||
         command.includes("open camera")) {
       openCamera();
-      return;
-    }
-
-    if (command.includes("youtube kholo") ||
-        command.includes("open youtube")) {
-      window.open("https://youtube.com", "_blank");
-      this.speak("Opening YouTube.");
       return;
     }
 
@@ -418,3 +598,5 @@ window.openFeature = openFeature;
 window.openMaps = openMaps;
 window.openGallery = openGallery;
 window.openSettings = openSettings;
+window.openAIImageGenerator = openAIImageGenerator;
+window.openAIVideoGenerator = openAIVideoGenerator;

@@ -31,6 +31,8 @@ class FridayVoiceService : Service(),
     private var ready = false
     private var greeted = false
 
+    private var languageCode = "ur-PK"
+
     companion object {
         const val CHANNEL_ID = "friday_voice"
         const val NOTIFICATION_ID = 1
@@ -39,12 +41,16 @@ class FridayVoiceService : Service(),
     override fun onCreate() {
         super.onCreate()
 
+        languageCode = FridaySettings.getLanguage(this)
+
         startFridayForeground()
 
         tts = TextToSpeech(this, this)
 
         if (SpeechRecognizer.isRecognitionAvailable(this)) {
-            recognizer = SpeechRecognizer.createSpeechRecognizer(this)
+            recognizer =
+                SpeechRecognizer.createSpeechRecognizer(this)
+
             recognizer?.setRecognitionListener(this)
         }
     }
@@ -57,18 +63,17 @@ class FridayVoiceService : Service(),
                 NotificationManager.IMPORTANCE_LOW
             )
 
-            val manager =
-                getSystemService(NotificationManager::class.java)
-
-            manager.createNotificationChannel(channel)
+            getSystemService(NotificationManager::class.java)
+                .createNotificationChannel(channel)
         }
 
-        val builder = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            Notification.Builder(this, CHANNEL_ID)
-        } else {
-            Notification.Builder(this)
-                .setPriority(Notification.PRIORITY_LOW)
-        }
+        val builder =
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                Notification.Builder(this, CHANNEL_ID)
+            } else {
+                Notification.Builder(this)
+                    .setPriority(Notification.PRIORITY_LOW)
+            }
 
         val notification = builder
             .setContentTitle("FRIDAY AI")
@@ -90,9 +95,20 @@ class FridayVoiceService : Service(),
 
     override fun onInit(status: Int) {
         if (status == TextToSpeech.SUCCESS) {
-            val result = tts?.setLanguage(Locale.US)
-            ready = result != TextToSpeech.LANG_MISSING_DATA &&
-                    result != TextToSpeech.LANG_NOT_SUPPORTED
+
+            val selectedLocale =
+                Locale.forLanguageTag(languageCode)
+
+            var result = tts?.setLanguage(selectedLocale)
+
+            if (result == TextToSpeech.LANG_MISSING_DATA ||
+                result == TextToSpeech.LANG_NOT_SUPPORTED) {
+                result = tts?.setLanguage(Locale.US)
+            }
+
+            ready =
+                result != TextToSpeech.LANG_MISSING_DATA &&
+                result != TextToSpeech.LANG_NOT_SUPPORTED
 
             if (active && ready) {
                 startAssistant()
@@ -149,9 +165,20 @@ class FridayVoiceService : Service(),
                 RecognizerIntent.EXTRA_LANGUAGE_MODEL,
                 RecognizerIntent.LANGUAGE_MODEL_FREE_FORM
             )
+
             putExtra(
                 RecognizerIntent.EXTRA_LANGUAGE,
-                "en-PK"
+                languageCode
+            )
+
+            putExtra(
+                RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE,
+                languageCode
+            )
+
+            putExtra(
+                RecognizerIntent.EXTRA_PARTIAL_RESULTS,
+                false
             )
         }
 
@@ -163,6 +190,7 @@ class FridayVoiceService : Service(),
     }
 
     override fun onResults(results: Bundle?) {
+
         val words = results
             ?.getStringArrayList(
                 SpeechRecognizer.RESULTS_RECOGNITION
@@ -171,28 +199,29 @@ class FridayVoiceService : Service(),
             ?.lowercase(Locale.ROOT)
             ?: ""
 
-        when {
-            words.contains("friday sleep") -> {
-                sleep()
-                return
-            }
-
-            words.contains("hey friday") ||
-            words.contains("hi friday") -> {
-                speak("Yes, I am online. How can I help you?")
-            }
-
-            words.contains("hello") -> {
-                speak("Hello. How can I help you?")
-            }
-
-            else -> {
-                speak("I heard you. Please tell me what to do.")
-            }
+        if (words.isBlank()) {
+            scheduleListen(1500)
+            return
         }
 
+        if (words.contains("friday sleep")) {
+            sleep()
+            return
+        }
+
+        val response = when {
+            words.contains("hey friday") ||
+            words.contains("hi friday") ->
+                "Yes, I am online. How can I help you?"
+
+            else ->
+                FridayBrain.reply(words)
+        }
+
+        speak(response)
+
         if (active) {
-            scheduleListen(2000)
+            scheduleListen(2500)
         }
     }
 

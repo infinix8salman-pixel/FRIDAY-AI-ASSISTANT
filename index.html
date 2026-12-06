@@ -1,70 +1,464 @@
-<button class="feature" onclick="openMaps()">
-🌍 3D Earth Maps & GPS
-</button>
 
-<button class="feature" onclick="openGallery()">
-🖼 Gallery & Photo Editing
-</button>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#050b18">
 
-<button class="feature" onclick="openFeature('Smart AI Brain')">
-🧠 Smart AI Brain
-</button>
+  <title>FRIDAY AI</title>
 
-<button class="feature" onclick="openFeature('Phone Control')">
-📱 Phone Control
-</button>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
 
-<button class="feature" onclick="openFeature('Camera & Screenshot')">
-📷 Camera & Screenshot
-</button>
+    body {
+      min-height: 100vh;
+      background: radial-gradient(circle at center, #102c50, #050b18 70%);
+      color: #eaf6ff;
+      font-family: Arial, sans-serif;
+      overflow-x: hidden;
+    }
 
-<button class="feature" onclick="openFeature('Video Editing')">
-🎬 Video Editing
-</button>
+    header {
+      text-align: center;
+      padding: 25px 10px;
+    }
 
-<button class="feature" onclick="openFeature('AI Image Generator')">
-🎨 AI Image Generation
-</button>
+    header h1 {
+      color: #38baff;
+      font-size: 30px;
+      letter-spacing: 5px;
+      text-shadow: 0 0 15px #008cff;
+    }
 
-<button class="feature" onclick="openFeature('AI Video Generation')">
-✨ AI Video Generation
-</button>
+    header p {
+      color: #9bbbd8;
+      margin-top: 8px;
+      font-size: 12px;
+      letter-spacing: 3px;
+    }
 
-<button class="feature" onclick="openFeature('Daily Assistant & Reminders')">
-⏰ Daily Assistant & Reminders
-</button>
+    main {
+      max-width: 650px;
+      margin: auto;
+      padding: 15px;
+      text-align: center;
+    }
 
-<button class="feature" onclick="openFeature('AI Memory')">
-🧠 AI Memory
-</button>
+    .reactor {
+      width: 190px;
+      height: 190px;
+      margin: 30px auto;
+      border: 3px solid #20aaff;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle, #145b8e, #07172d 65%);
+      box-shadow: 0 0 20px #008cff, inset 0 0 25px #008cff;
+      animation: glow 3s infinite alternate;
+    }
 
-<button class="feature" onclick="openFeature('Online & Offline Mode')">
-🌐 Online & Offline Mode
-</button>
+    .reactor span {
+      font-size: 75px;
+      filter: drop-shadow(0 0 15px #24baff);
+    }
 
-<button class="feature" onclick="openFeature('Multiple Languages')">
-🌍 Multiple Languages
-</button>
+    @keyframes glow {
+      from {
+        box-shadow: 0 0 15px #008cff;
+      }
+      to {
+        box-shadow: 0 0 40px #008cff, inset 0 0 30px #008cff;
+      }
+    }
 
-<button class="feature" onclick="openFeature('Future Features')">
-➕ Future Features
-</button>
+    .status {
+      color: #40c5ff;
+      margin: 20px 0;
+      font-size: 14px;
+    }
 
-</div>
+    #response {
+      min-height: 45px;
+      padding: 12px;
+      margin: 15px 0;
+      color: #c8eaff;
+      background: #0b1d33;
+      border: 1px solid #1769a4;
+      border-radius: 10px;
+      overflow-wrap: anywhere;
+    }
 
-<button class="closeBtn" onclick="friday.closeFeatures()">
-Close Feature Box
-</button>
-</section>
+    button {
+      cursor: pointer;
+      font-size: 15px;
+      color: white;
+    }
+
+    .voiceBtn {
+      padding: 15px 35px;
+      background: linear-gradient(90deg, #0759a5, #00aaff);
+      border: 1px solid #58caff;
+      border-radius: 30px;
+      box-shadow: 0 0 18px #007bff;
+      margin: 15px;
+    }
+
+    .shortcuts {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin: 30px 0;
+    }
+
+    .shortcut {
+      width: 95px;
+      height: 85px;
+      border-radius: 12px;
+      background: #0c2039;
+      border: 1px solid #1689d1;
+      color: #7bd4ff;
+      box-shadow: 0 0 10px #063d70;
+    }
+
+    .shortcut span {
+      display: block;
+      font-size: 27px;
+      margin-bottom: 7px;
+    }
+
+    .featureToggle {
+      padding: 13px 25px;
+      border: 1px solid #1aaaff;
+      border-radius: 10px;
+      background: #0b3157;
+      margin: 15px;
+    }
+
+    #featureBox,
+    #settings {
+      display: none;
+      margin: 20px auto;
+      padding: 18px;
+      background: #091a30;
+      border: 1px solid #168bd4;
+      border-radius: 15px;
+      box-shadow: 0 0 15px #005c9c;
+    }
+
+    #featureBox h2,
+    #settings h2 {
+      color: #42c4ff;
+      margin-bottom: 18px;
+    }
+
+    .feature {
+      width: 100%;
+      padding: 13px 8px;
+      margin: 6px 0;
+      background: #102a47;
+      border: 1px solid #146a9e;
+      border-radius: 9px;
+      text-align: left;
+    }
+
+    .feature:hover,
+    .shortcut:hover {
+      background: #164b77;
+    }
+
+    .closeBtn {
+      padding: 11px 25px;
+      margin-top: 15px;
+      background: #8a1935;
+      border: none;
+      border-radius: 8px;
+    }
+
+    .settingBtn {
+      padding: 12px;
+      margin: 5px;
+      background: #10385b;
+      border: 1px solid #168bd4;
+      border-radius: 8px;
+    }
+
+    select {
+      padding: 10px;
+      background: #102a47;
+      color: white;
+      border: 1px solid #168bd4;
+      border-radius: 8px;
+      margin: 10px;
+    }
+
+    .preview {
+      display: none;
+      width: 100%;
+      max-height: 300px;
+      object-fit: contain;
+      margin: 15px auto;
+      border: 1px solid #168bd4;
+      border-radius: 10px;
+    }
+
+    footer {
+      text-align: center;
+      color: #6389a9;
+      padding: 30px 10px;
+      font-size: 12px;
+    }
+  </style>
+</head>
+
+<body>
+
+<header>
+  <h1>FRIDAY AI</h1>
+  <p>YOUR PERSONAL AI ASSISTANT</p>
+</header>
+
+<main>
+
+  <div class="reactor">
+    <span>🤖</span>
+  </div>
+
+  <div class="status">
+    <span id="systemStatus">FRIDAY SYSTEM READY</span>
+  </div>
+
+  <div id="response">
+    Hello! FRIDAY AI is ready.
+  </div>
+
+  <button class="voiceBtn" id="voiceButton">
+    🎙 ACTIVATE FRIDAY
+  </button>
+
+  <div class="shortcuts">
+
+    <button class="shortcut" onclick="openMaps()">
+      <span>🌍</span>
+      Maps
+    </button>
+
+    <button class="shortcut" onclick="openGallery()">
+      <span>🖼</span>
+      Gallery
+    </button>
+
+    <button class="shortcut" onclick="openSettings()">
+      <span>⚙️</span>
+      Settings
+    </button>
+
+  </div>
+
+  <button class="featureToggle" onclick="toggleFeatures()">
+    ✦ FRIDAY FEATURES
+  </button>
+
+  <section id="featureBox">
+
+    <h2>FRIDAY AI FEATURES</h2>
+
+    <button class="feature" onclick="openMaps()">
+      🌍 3D Earth Maps & GPS
+    </button>
+
+    <button class="feature" onclick="openGallery()">
+      🖼 Gallery & Photo Editing
+    </button>
+
+    <button class="feature" onclick="openFeature('Smart AI Brain')">
+      🧠 Smart AI Brain
+    </button>
+
+    <button class="feature" onclick="openFeature('Phone Control')">
+      📱 Phone Control
+    </button>
+
+    <button class="feature" onclick="openCamera()">
+      📷 Camera & Screenshot
+    </button>
+
+    <button class="feature" onclick="openVideo()">
+      🎬 Video Editing
+    </button>
+
+    <button class="feature" onclick="openFeature('AI Image Generator')">
+      🎨 AI Image Generation
+    </button>
+
+    <button class="feature" onclick="openFeature('AI Video Generation')">
+      ✨ AI Video Generation
+    </button>
+
+    <button class="feature" onclick="openFeature('Daily Assistant & Reminders')">
+      ⏰ Daily Assistant & Reminders
+    </button>
+
+    <button class="feature" onclick="openFeature('AI Memory')">
+      🧠 AI Memory
+    </button>
+
+    <button class="feature" onclick="openFeature('Online & Offline Mode')">
+      🌐 Online & Offline Mode
+    </button>
+
+    <button class="feature" onclick="openFeature('Multiple Languages')">
+      🌍 Multiple Languages
+    </button>
+
+    <button class="feature" onclick="openFeature('Future Features')">
+      ➕ Future Features
+    </button>
+
+    <div id="featureStatus"></div>
+
+    <button class="closeBtn" onclick="closeFeatures()">
+      Close Feature Box
+    </button>
+
+  </section>
+
+  <section id="settings">
+
+    <h2>FRIDAY SETTINGS</h2>
+
+    <p>Select Assistant Language</p>
+
+    <select id="languageSelect" onchange="changeLanguage(this.value)">
+      <option value="ur-PK">Urdu</option>
+      <option value="hi-IN">Hindi</option>
+      <option value="en-US">English</option>
+    </select>
+
+    <p>Assistant Information</p>
+
+    <button class="settingBtn" onclick="showMemory()">
+      🧠 View Memory
+    </button>
+
+    <button class="settingBtn" onclick="closeSettings()">
+      Close Settings
+    </button>
+
+  </section>
+
+  <img id="imagePreview" class="preview" alt="Selected image preview">
+
+  <video id="videoPreview" class="preview" controls></video>
+
 </main>
 
 <input
-type="file"
-id="galleryInput"
-accept="image/*"
-hidden
+  type="file"
+  id="galleryInput"
+  accept="image/*"
+  hidden
 >
 
+<input
+  type="file"
+  id="cameraInput"
+  accept="image/*"
+  capture="environment"
+  hidden
+>
+
+<input
+  type="file"
+  id="videoInput"
+  accept="video/*"
+  hidden
+>
+
+<footer>
+  FRIDAY AI © 2026
+  <br><br>
+  FUTURE TECHNOLOGY ASSISTANT
+</footer>
+
 <script src="app.js"></script>
+
+<script>
+  // FEATURE BOX
+  function toggleFeatures() {
+    const box = document.getElementById("featureBox");
+
+    box.style.display =
+      box.style.display === "block" ? "none" : "block";
+  }
+
+  function closeFeatures() {
+    document.getElementById("featureBox").style.display = "none";
+  }
+
+  // FEATURE STATUS
+  function openFeature(name) {
+    document.getElementById("featureStatus").textContent =
+      name + " selected. Feature availability depends on setup.";
+
+    if (window.friday && typeof friday.speak === "function") {
+      friday.speak(name + " selected.");
+    }
+  }
+
+  // SETTINGS
+  function closeSettings() {
+    document.getElementById("settings").style.display = "none";
+  }
+
+  // LANGUAGE
+  function changeLanguage(language) {
+    if (window.friday && typeof friday.setLanguage === "function") {
+      friday.setLanguage(language);
+    }
+  }
+
+  // MEMORY
+  function showMemory() {
+    const memory = JSON.parse(
+      localStorage.getItem("fridayMemory") || "[]"
+    );
+
+    const output = memory.length
+      ? memory.map(item => item.text || item).join("\n")
+      : "No saved memories.";
+
+    document.getElementById("response").textContent = output;
+  }
+
+  // MEDIA PREVIEWS
+  document.getElementById("galleryInput").addEventListener(
+    "change",
+    previewImage
+  );
+
+  document.getElementById("cameraInput").addEventListener(
+    "change",
+    previewImage
+  );
+
+  document.getElementById("videoInput").addEventListener(
+    "change",
+    previewVideo
+  );
+
+  // STATUS
+  window.addEventListener("load", () => {
+    document.getElementById("systemStatus").textContent =
+      "FRIDAY SYSTEM READY";
+  });
+</script>
+
 </body>
 </html>
